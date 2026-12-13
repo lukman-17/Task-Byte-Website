@@ -1,0 +1,65 @@
+<form id="quote" class="glass relative grid gap-4 rounded-2xl p-5 md:p-7" data-quote data-netlify="true" data-netlify-honeypot="bot-field" name="quote" method="POST" enctype="multipart/form-data" action="/contact/?sent=1">
+  <input type="hidden" name="form-name" value="quote">
+  <p class="hp" aria-hidden="true"><label>Company <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+  <div id="sent-banner" class="rounded-2xl bg-cyan/15 px-4 py-3 text-sm" hidden>If you arrived here from a form host, check your email for a reply. You can also message us on WhatsApp.</div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label class="mb-1 block text-sm font-semibold" for="name">Name</label>
+      <input class="field" id="name" name="name" autocomplete="name" required>
+    </div>
+    <div>
+      <label class="mb-1 block text-sm font-semibold" for="email">Email</label>
+      <input class="field" id="email" name="email" type="email" autocomplete="email" required>
+    </div>
+    <div>
+      <label class="mb-1 block text-sm font-semibold" for="country">Country of study</label>
+      <select class="field" id="country" name="country" required>
+        <option value="">Choose one</option>
+        <option value="United Kingdom">United Kingdom</option>
+        <option value="United States">United States</option>
+        <option value="Canada">Canada</option>
+        <option value="Australia">Australia</option>
+        <option value="Ireland">Ireland</option>
+        <option value="Other">Other / worldwide</option>
+      </select>
+    </div>
+    <div>
+      <label class="mb-1 block text-sm font-semibold" for="university">University</label>
+      <input class="field" id="university" name="university" required placeholder="Your university">
+    </div>
+    <div>
+      <label class="mb-1 block text-sm font-semibold" for="service">Service</label>
+      <select class="field" id="service" name="service" required>
+        <option value="">Choose one</option>
+        <option value="assignment-guidance">Assignment guidance</option>
+        <option value="project-support">Project support</option>
+        <option value="report-writing">Report writing support</option>
+        <option value="presentation-design">Presentation design</option>
+        <option value="quiz-preparation">Quiz and exam preparation</option>
+        <option value="not-sure">Not sure yet</option>
+      </select>
+    </div>
+    <div>
+      <label class="mb-1 block text-sm font-semibold" for="deadline">Deadline</label>
+      <input class="field" id="deadline" name="deadline" type="date" required>
+    </div>
+  </div>
+  <div>
+    <label class="mb-1 block text-sm font-semibold" for="subject">Subject or module</label>
+    <input class="field" id="subject" name="subject" placeholder="Example: MSc Marketing, Consumer Behaviour">
+  </div>
+  <div>
+    <label class="mb-1 block text-sm font-semibold" for="brief">Rubric or brief <span class="font-normal text-navy/60 dark:text-slate-400">(optional, 8 MB max)</span></label>
+    <input class="field" id="brief" name="brief" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg">
+  </div>
+  <div>
+    <label class="mb-1 block text-sm font-semibold" for="message">What do you want help understanding?</label>
+    <textarea class="field min-h-32" id="message" name="message" required placeholder="Tell us the task, what you have already done, and where you feel stuck."></textarea>
+  </div>
+  <label class="flex items-start gap-3 text-sm leading-relaxed">
+    <input class="mt-1" type="checkbox" name="integrity" required>
+    <span>I understand Task Byte provides guidance, tutoring and feedback. I will write and submit my own work, and I will follow my university's academic integrity rules. <a class="text-indigo underline" href="/legal/academic-integrity/">Read the integrity note</a>.</span>
+  </label>
+  <button class="btn btn-amber w-full sm:w-auto" type="submit" data-magnetic>Request my free quote</button>
+  <p class="text-sm" data-form-note hidden></p>
+</form>
