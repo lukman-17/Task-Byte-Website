@@ -1,0 +1,22 @@
+{
+  "name": "task-byte",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "pages": "node scripts/generate-pages.mjs",
+    "check": "node scripts/check-content.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.13.0",
+    "lottie-web": "^5.12.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "tailwindcss": "^4.1.11",
+    "vite": "^6.3.5"
+  }
+}

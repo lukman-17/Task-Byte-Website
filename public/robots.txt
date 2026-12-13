@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://taskbyteservices.netlify.app/sitemap.xml

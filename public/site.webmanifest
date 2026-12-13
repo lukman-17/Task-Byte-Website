@@ -1,0 +1,14 @@
+{
+  "name": "Task Byte",
+  "short_name": "Task Byte",
+  "description": "Academic guidance for master's students studying abroad.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050907",
+  "theme_color": "#050907",
+  "lang": "en",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/images/logo.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any" }
+  ]
+}
