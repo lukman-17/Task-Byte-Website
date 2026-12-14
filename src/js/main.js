@@ -1,4 +1,5 @@
 import { initMotion, initProgress } from './motion.js'
+import { trackPageView } from './track.js'
 import {
   initBytes,
   initCarousel,
@@ -34,3 +35,4 @@ initMap()
 initLottie()
 initForms()
 initSentBanner()
+trackPageView()
