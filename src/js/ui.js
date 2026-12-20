@@ -352,18 +352,40 @@ export function initForms() {
       const text = enquiryText(form)
       const wa = `${site.whatsapp}?text=${encodeURIComponent(text)}`
       const mail = `mailto:${site.email}?subject=${encodeURIComponent('Academic guidance quote')}&body=${encodeURIComponent(text)}`
-      let delivered = false
+            let delivered = false
       const host = window.location.hostname
       const canPost = host.endsWith('netlify.app') || host.endsWith('taskbyte.com')
-      if (canPost) {
+
+      // 1) Netlify Forms: keeps the text AND the attached file.
+      const sendToNetlify = async () => {
+        if (!canPost) return false
         try {
-          const body = new FormData(form)
-          const response = await fetch('/', { method: 'POST', body })
-          delivered = response.ok
+          const response = await fetch('/', { method: 'POST', body: new FormData(form) })
+          return response.ok
         } catch {
-          delivered = false
+          return false
         }
       }
+
+      // 2) Google Sheets: saves the text as a new row. The file cannot go to a sheet.
+      const sendToSheet = async () => {
+        if (!sheetsUrl) return false
+        const data = new FormData(form)
+        data.delete('brief')
+        const body = new URLSearchParams()
+        data.forEach((value, key) => body.append(key, value))
+        body.append('page', window.location.href)
+        try {
+          // no-cors: the browser cannot read Google's reply, but the row is still saved.
+          await fetch(sheetsUrl, { method: 'POST', mode: 'no-cors', body })
+          return true
+        } catch {
+          return false
+        }
+      }
+
+      const results = await Promise.all([sendToNetlify(), sendToSheet()])
+      delivered = results.some(Boolean)
       note.hidden = false
       note.innerHTML = delivered
         ? `Enquiry received. If you attached a file, also send it on <a class="underline" href="${wa}">WhatsApp</a> so a coordinator can open it.`
