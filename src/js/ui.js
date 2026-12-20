@@ -1,4 +1,4 @@
-import { site } from './config.js'
+import { site, sheetsUrl } from './config.js'
 
 const reduce = document.documentElement.classList.contains('reduce-motion')
 const finePointer = window.matchMedia('(pointer: fine)').matches

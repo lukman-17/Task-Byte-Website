@@ -1,5 +1,5 @@
 /** Public contact details. Update these if the studio's phone or email changes. */
-import { site, sheetsUrl } from './config.js'
+/**import { site, sheetsUrl } from './config.js'*/
 export const site = {
   name: 'Task Byte',
   email: 'infotaskbyte@gmail.com',
