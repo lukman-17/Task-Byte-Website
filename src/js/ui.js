@@ -326,6 +326,8 @@ function enquiryText(form) {
 
 export function initForms() {
   const params = new URLSearchParams(window.location.search)
+  const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+
   document.querySelectorAll('form[data-quote]').forEach((form) => {
     ;['service', 'country', 'subject'].forEach((key) => {
       const value = params.get(key)
@@ -342,19 +344,34 @@ export function initForms() {
     form.addEventListener('submit', async (event) => {
       event.preventDefault()
       const note = form.querySelector('[data-form-note]')
+      const button = form.querySelector('button[type="submit"]')
+      const show = (html, isError) => {
+        note.hidden = false
+        note.className = `rounded-2xl px-4 py-3 text-sm font-semibold ${isError ? 'bg-amber/20' : 'bg-cyan/15'}`
+        note.setAttribute('role', 'status')
+        note.innerHTML = html
+        note.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+
       const file = form.querySelector('input[type="file"]')?.files?.[0]
       if (file && file.size > 8 * 1024 * 1024) {
-        note.hidden = false
-        note.textContent = 'That file is larger than 8 MB. Send a smaller rubric or share it on WhatsApp.'
+        show('That file is larger than 8 MB. Send a smaller rubric or share it on WhatsApp.', true)
         return
       }
       if (!form.reportValidity()) return
+
       const text = enquiryText(form)
       const wa = `${site.whatsapp}?text=${encodeURIComponent(text)}`
       const mail = `mailto:${site.email}?subject=${encodeURIComponent('Academic guidance quote')}&body=${encodeURIComponent(text)}`
-            let delivered = false
+      const name = new FormData(form).get('name') || 'there'
+      const email = new FormData(form).get('email') || 'your email'
       const host = window.location.hostname
       const canPost = host.endsWith('netlify.app') || host.endsWith('taskbyte.com')
+
+      const label = button.textContent
+      button.disabled = true
+      button.textContent = 'Sending...'
+      show('Sending your enquiry. Please wait a few seconds...')
 
       // 1) Netlify Forms: keeps the text AND the attached file.
       const sendToNetlify = async () => {
@@ -362,34 +379,48 @@ export function initForms() {
         try {
           const response = await fetch('/', { method: 'POST', body: new FormData(form) })
           return response.ok
-        } catch {
+        } catch (error) {
+          console.error('[Task Byte] Netlify form failed:', error)
           return false
         }
       }
 
       // 2) Google Sheets: saves the text as a new row. The file cannot go to a sheet.
       const sendToSheet = async () => {
-        if (!sheetsUrl) return false
+        if (!sheetsUrl) {
+          console.warn('[Task Byte] sheetsUrl is empty in config.js')
+          return false
+        }
         const data = new FormData(form)
         data.delete('brief')
         const body = new URLSearchParams()
         data.forEach((value, key) => body.append(key, value))
         body.append('page', window.location.href)
+        const controller = new AbortController()
+        const timer = setTimeout(() => controller.abort(), 25000)
         try {
           // no-cors: the browser cannot read Google's reply, but the row is still saved.
-          await fetch(sheetsUrl, { method: 'POST', mode: 'no-cors', body })
+          await fetch(sheetsUrl, { method: 'POST', mode: 'no-cors', body, signal: controller.signal })
+          console.info('[Task Byte] Sent to Google Sheets:', sheetsUrl)
           return true
-        } catch {
+        } catch (error) {
+          console.error('[Task Byte] Google Sheets request failed:', error)
           return false
+        } finally {
+          clearTimeout(timer)
         }
       }
 
       const results = await Promise.all([sendToNetlify(), sendToSheet()])
-      delivered = results.some(Boolean)
-      note.hidden = false
-      note.innerHTML = delivered
-        ? `Enquiry received. If you attached a file, also send it on <a class="underline" href="${wa}">WhatsApp</a> so a coordinator can open it.`
-        : `Your enquiry is ready. This page does not store messages itself. <a class="underline font-semibold" href="${wa}" target="_blank" rel="noopener">Send it on WhatsApp</a> or <a class="underline font-semibold" href="${mail}">email ${site.email}</a>. Attach your rubric in that chat if you added a file.`
+      button.disabled = false
+      button.textContent = label
+
+      if (results.some(Boolean)) {
+        show(`Thank you, ${esc(name)}! Your enquiry has been received. We will reply to ${esc(email)} with a plan and quote. If you attached a file, please also send it on <a class="underline" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>.`)
+        form.reset()
+      } else {
+        show(`We could not send your enquiry from this page. <a class="underline font-semibold" href="${wa}" target="_blank" rel="noopener">Send it on WhatsApp</a> or <a class="underline font-semibold" href="${mail}">email ${site.email}</a> instead.`, true)
+      }
     })
   })
 
