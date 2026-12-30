@@ -11,11 +11,15 @@
     "check": "node scripts/check-content.mjs"
   },
   "dependencies": {
+    "@netlify/database": "^2.0.4",
+    "@netlify/functions": "^7.0.0",
+    "drizzle-orm": "^1.0.0-beta.22",
     "gsap": "^3.13.0",
     "lottie-web": "^5.12.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.11",
+    "drizzle-kit": "^1.0.0-beta.22",
     "tailwindcss": "^4.1.11",
     "vite": "^6.3.5"
   }
